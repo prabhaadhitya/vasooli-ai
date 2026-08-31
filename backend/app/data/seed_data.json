@@ -1,0 +1,833 @@
+[
+  {
+    "case_id": "CASE-0051",
+    "source": "synthetic",
+    "amount": 19262.94,
+    "customer_reference": "CUSTOMER-0051",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-22T13:11:52.971670",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0003",
+    "source": "synthetic",
+    "amount": 17079.14,
+    "customer_reference": "CUSTOMER-0003",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-21T07:11:52.971234",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0021",
+    "source": "synthetic",
+    "amount": 17694.6,
+    "customer_reference": "CUSTOMER-0021",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-21T03:11:52.971402",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0036",
+    "source": "synthetic",
+    "amount": 15112.02,
+    "customer_reference": "CUSTOMER-0036",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-23T13:11:52.971535",
+    "retry_history": {
+      "count": 3,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge",
+        "voice_attempt"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0019",
+    "source": "synthetic",
+    "amount": 7310.35,
+    "customer_reference": "CUSTOMER-0019",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-25T21:11:52.971384",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0029",
+    "source": "synthetic",
+    "amount": 16558.25,
+    "customer_reference": "CUSTOMER-0029",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-20T18:11:52.971465",
+    "retry_history": {
+      "count": 3,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge",
+        "voice_attempt"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0044",
+    "source": "synthetic",
+    "amount": 12937.74,
+    "customer_reference": "CUSTOMER-0044",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-25T23:11:52.971610",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0010",
+    "source": "synthetic",
+    "amount": 23951.72,
+    "customer_reference": "CUSTOMER-0010",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-26T12:11:52.971303",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0012",
+    "source": "synthetic",
+    "amount": 21263.61,
+    "customer_reference": "CUSTOMER-0012",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-27T03:11:52.971321",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0001",
+    "source": "synthetic",
+    "amount": 16165.96,
+    "customer_reference": "CUSTOMER-0001",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-24T16:11:52.970459",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0017",
+    "source": "synthetic",
+    "amount": 16700.95,
+    "customer_reference": "CUSTOMER-0017",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-26T18:11:52.971364",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0038",
+    "source": "synthetic",
+    "amount": 6659.65,
+    "customer_reference": "CUSTOMER-0038",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-26T09:11:52.971553",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0045",
+    "source": "synthetic",
+    "amount": 9660.89,
+    "customer_reference": "CUSTOMER-0045",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-21T20:11:52.971617",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0002",
+    "source": "synthetic",
+    "amount": 6499.85,
+    "customer_reference": "CUSTOMER-0002",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-26T12:11:52.971201",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0020",
+    "source": "synthetic",
+    "amount": 9569.43,
+    "customer_reference": "CUSTOMER-0020",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-24T18:11:52.971393",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0049",
+    "source": "synthetic",
+    "amount": 1919.17,
+    "customer_reference": "CUSTOMER-0049",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-26T17:11:52.971655",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0059",
+    "source": "synthetic",
+    "amount": 5895.33,
+    "customer_reference": "CUSTOMER-0059",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-20T21:11:52.971747",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0050",
+    "source": "synthetic",
+    "amount": 18431.74,
+    "customer_reference": "CUSTOMER-0050",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-21T22:11:52.971662",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0006",
+    "source": "synthetic",
+    "amount": 5371.52,
+    "customer_reference": "CUSTOMER-0006",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-25T06:11:52.971263",
+    "retry_history": {
+      "count": 3,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge",
+        "voice_attempt"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0052",
+    "source": "synthetic",
+    "amount": 23697.79,
+    "customer_reference": "CUSTOMER-0052",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-24T19:11:52.971678",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0058",
+    "source": "synthetic",
+    "amount": 1015.34,
+    "customer_reference": "CUSTOMER-0058",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-21T08:11:52.971733",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0015",
+    "source": "synthetic",
+    "amount": 15653.73,
+    "customer_reference": "CUSTOMER-0015",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-21T11:11:52.971347",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0055",
+    "source": "synthetic",
+    "amount": 10275.31,
+    "customer_reference": "CUSTOMER-0055",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-22T22:11:52.971703",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0025",
+    "source": "synthetic",
+    "amount": 21149.87,
+    "customer_reference": "CUSTOMER-0025",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-25T04:11:52.971432",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0057",
+    "source": "synthetic",
+    "amount": 6573.69,
+    "customer_reference": "CUSTOMER-0057",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-24T00:11:52.971725",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0008",
+    "source": "synthetic",
+    "amount": 19090.78,
+    "customer_reference": "CUSTOMER-0008",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-23T02:11:52.971281",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0053",
+    "source": "synthetic",
+    "amount": 13428.01,
+    "customer_reference": "CUSTOMER-0053",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-25T08:11:52.971686",
+    "retry_history": {
+      "count": 3,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge",
+        "voice_attempt"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0026",
+    "source": "synthetic",
+    "amount": 20634.16,
+    "customer_reference": "CUSTOMER-0026",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-23T08:11:52.971442",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0011",
+    "source": "synthetic",
+    "amount": 2772.27,
+    "customer_reference": "CUSTOMER-0011",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-23T19:11:52.971312",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0024",
+    "source": "synthetic",
+    "amount": 17359.97,
+    "customer_reference": "CUSTOMER-0024",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-24T03:11:52.971425",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0042",
+    "source": "synthetic",
+    "amount": 24311.26,
+    "customer_reference": "CUSTOMER-0042",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-22T05:11:52.971593",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0034",
+    "source": "synthetic",
+    "amount": 12591.14,
+    "customer_reference": "CUSTOMER-0034",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-26T10:11:52.971517",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0040",
+    "source": "synthetic",
+    "amount": 8834.3,
+    "customer_reference": "CUSTOMER-0040",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-22T23:11:52.971569",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0004",
+    "source": "synthetic",
+    "amount": 10837.08,
+    "customer_reference": "CUSTOMER-0004",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-26T15:11:52.971245",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0030",
+    "source": "synthetic",
+    "amount": 11741.87,
+    "customer_reference": "CUSTOMER-0030",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-26T03:11:52.971475",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0054",
+    "source": "synthetic",
+    "amount": 23258.38,
+    "customer_reference": "CUSTOMER-0054",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-24T07:11:52.971695",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0039",
+    "source": "synthetic",
+    "amount": 17201.9,
+    "customer_reference": "CUSTOMER-0039",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-20T18:11:52.971562",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0023",
+    "source": "synthetic",
+    "amount": 11825.38,
+    "customer_reference": "CUSTOMER-0023",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-20T19:11:52.971417",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0028",
+    "source": "synthetic",
+    "amount": 21971.01,
+    "customer_reference": "CUSTOMER-0028",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-25T08:11:52.971457",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0041",
+    "source": "synthetic",
+    "amount": 4374.86,
+    "customer_reference": "CUSTOMER-0041",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-24T19:11:52.971579",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0007",
+    "source": "synthetic",
+    "amount": 11505.62,
+    "customer_reference": "CUSTOMER-0007",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-27T13:11:52.971273",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0013",
+    "source": "synthetic",
+    "amount": 18378.43,
+    "customer_reference": "CUSTOMER-0013",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-23T14:11:52.971331",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0027",
+    "source": "synthetic",
+    "amount": 7059.65,
+    "customer_reference": "CUSTOMER-0027",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-21T13:11:52.971450",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0046",
+    "source": "synthetic",
+    "amount": 23860.74,
+    "customer_reference": "CUSTOMER-0046",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-21T05:11:52.971627",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0060",
+    "source": "synthetic",
+    "amount": 1942.41,
+    "customer_reference": "CUSTOMER-0060",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-27T06:11:52.971755",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0031",
+    "source": "synthetic",
+    "amount": 6542.37,
+    "customer_reference": "CUSTOMER-0031",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-21T09:11:52.971486",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0048",
+    "source": "synthetic",
+    "amount": 23262.92,
+    "customer_reference": "CUSTOMER-0048",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-25T01:11:52.971644",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0037",
+    "source": "synthetic",
+    "amount": 15099.27,
+    "customer_reference": "CUSTOMER-0037",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-21T23:11:52.971544",
+    "retry_history": {
+      "count": 3,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge",
+        "voice_attempt"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0047",
+    "source": "synthetic",
+    "amount": 8441.82,
+    "customer_reference": "CUSTOMER-0047",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-26T10:11:52.971635",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0009",
+    "source": "synthetic",
+    "amount": 8836.14,
+    "customer_reference": "CUSTOMER-0009",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-25T07:11:52.971289",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0035",
+    "source": "synthetic",
+    "amount": 4244.61,
+    "customer_reference": "CUSTOMER-0035",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-23T02:11:52.971525",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0014",
+    "source": "synthetic",
+    "amount": 2430.6,
+    "customer_reference": "CUSTOMER-0014",
+    "failure_type": "mandate_failure",
+    "timestamp": "2026-08-20T22:11:52.971339",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0032",
+    "source": "synthetic",
+    "amount": 10996.63,
+    "customer_reference": "CUSTOMER-0032",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-23T18:11:52.971494",
+    "retry_history": {
+      "count": 3,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge",
+        "voice_attempt"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0043",
+    "source": "synthetic",
+    "amount": 22859.38,
+    "customer_reference": "CUSTOMER-0043",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-20T19:11:52.971602",
+    "retry_history": {
+      "count": 2,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0018",
+    "source": "synthetic",
+    "amount": 21455.28,
+    "customer_reference": "CUSTOMER-0018",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-23T13:11:52.971376",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0016",
+    "source": "synthetic",
+    "amount": 5211.07,
+    "customer_reference": "CUSTOMER-0016",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-27T03:11:52.971355",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0033",
+    "source": "synthetic",
+    "amount": 5873.36,
+    "customer_reference": "CUSTOMER-0033",
+    "failure_type": "checkout_abandonment",
+    "timestamp": "2026-08-22T04:11:52.971504",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0005",
+    "source": "synthetic",
+    "amount": 5856.63,
+    "customer_reference": "CUSTOMER-0005",
+    "failure_type": "overdue_receivable",
+    "timestamp": "2026-08-21T15:11:52.971254",
+    "retry_history": {
+      "count": 0,
+      "previous_actions": []
+    }
+  },
+  {
+    "case_id": "CASE-0022",
+    "source": "synthetic",
+    "amount": 16056.97,
+    "customer_reference": "CUSTOMER-0022",
+    "failure_type": "hard_decline",
+    "timestamp": "2026-08-25T21:11:52.971410",
+    "retry_history": {
+      "count": 1,
+      "previous_actions": [
+        "auto_retry"
+      ]
+    }
+  },
+  {
+    "case_id": "CASE-0056",
+    "source": "synthetic",
+    "amount": 22540.55,
+    "customer_reference": "CUSTOMER-0056",
+    "failure_type": "soft_decline",
+    "timestamp": "2026-08-26T08:11:52.971715",
+    "retry_history": {
+      "count": 3,
+      "previous_actions": [
+        "auto_retry",
+        "text_nudge",
+        "voice_attempt"
+      ]
+    }
+  }
+]
