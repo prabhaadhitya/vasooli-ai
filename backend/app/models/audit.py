@@ -5,6 +5,9 @@ from pydantic import BaseModel
 
 class AuditLogEntry(BaseModel):
     case_id: str
+    causation_id: int | None = None
+    previous_hash: str | None = None
+    hash: str | None = None
 
     # Conversation
     transcript_reference: str | None = None

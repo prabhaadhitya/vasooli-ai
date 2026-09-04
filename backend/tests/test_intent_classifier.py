@@ -64,3 +64,21 @@ def test_intent_classifier_detects_payment_already_made():
     )
 
     assert result.confidence == 0.99
+
+
+def test_intent_classifier_provider_failure():
+    from unittest.mock import MagicMock
+    from app.core.interfaces.voice_llm import VoiceLLM
+
+    mock_llm = MagicMock(spec=VoiceLLM)
+    mock_llm.generate_json.side_effect = Exception("Rate limit 429")
+
+    classifier = GeminiIntentClassifier(mock_llm)
+
+    result = classifier.classify("I already paid")
+
+    assert result.intent == CustomerIntent.UNKNOWN
+    assert result.confidence == 0.0
+    assert "LLM provider unavailable" in result.reasoning
+    assert "Rate limit 429" in result.reasoning
+    mock_llm.generate_json.assert_called_once()

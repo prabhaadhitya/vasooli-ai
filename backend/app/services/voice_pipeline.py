@@ -41,7 +41,7 @@ class VoicePipeline:
                 input_audio
             )
 
-        except Exception as exc:
+        except Exception:
             return {
                 "case_id": context.case_id,
                 "transcript": None,

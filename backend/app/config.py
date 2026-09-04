@@ -10,13 +10,19 @@ class Settings(BaseSettings):
     razorpay_key_id: str = ""
     razorpay_key_secret: str = ""
 
+    sms_provider: str = "twilio"
+
     twilio_account_sid: str = ""
     twilio_auth_token: str = ""
     twilio_phone_number: str = ""
+    
+    voice_public_base_url: str = ""
 
     max_retry_attempts: int = 3
     high_value_threshold: float = 10000
     outreach_cooldown_minutes: int = 60
+    circuit_breaker_threshold: int = 5
+    circuit_breaker_window_minutes: int = 15
 
     diagnosis_llm_provider: str = "groq"
     diagnosis_llm_model: str = "openai/gpt-oss-120b"

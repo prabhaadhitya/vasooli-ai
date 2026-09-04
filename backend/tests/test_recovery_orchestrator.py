@@ -66,12 +66,14 @@ class FakeAuditLogger:
                 ),
             }
         )
+        return 1
 
     def log_routing(
         self,
         case_id,
         routing_decision,
         routing_rule_triggered,
+        causation_id=None,
     ):
         self.routes.append(
             {
@@ -82,22 +84,27 @@ class FakeAuditLogger:
                 "routing_rule_triggered": (
                     routing_rule_triggered
                 ),
+                "causation_id": causation_id,
             }
         )
+        return 2
 
     def log_action(
         self,
         case_id,
         action_taken,
         action_outcome,
+        causation_id=None,
     ):
         self.actions.append(
             {
                 "case_id": case_id,
                 "action_taken": action_taken,
                 "action_outcome": action_outcome,
+                "causation_id": causation_id,
             }
         )
+        return 3
 
     def log_recovery_event(
         self,
@@ -226,7 +233,9 @@ def test_payment_link_strategy_executes():
             return RoutingDecision(
                 case_id=case.case_id,
                 failure_type=diagnosis.failure_type,
-                action=RecoveryAction.TEXT_NUDGE,
+                action=(
+                    RecoveryAction.VOICE_WITH_SMS_LINK
+                ),
                 rule_triggered="test_payment_link",
                 reason=(
                     "Test payment-link strategy."
@@ -352,6 +361,7 @@ def test_result_contains_reason():
     )
 
     assert result.reason
+
 
 def test_process_case_records_lifecycle_events():
 

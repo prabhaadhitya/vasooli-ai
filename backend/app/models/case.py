@@ -22,6 +22,7 @@ class Case(BaseModel):
     source: str
     amount: float = Field(gt=0)
     customer_reference: str
+    customer_phone: str | None = None
     failure_type: FailureType | None = None
     timestamp: datetime
     retry_history: RetryRecord = Field(default_factory=RetryRecord)

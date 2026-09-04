@@ -5,13 +5,16 @@ from app.services.voice_action_adapter import (
 )
 
 
-def test_create_payment_link_maps_to_voice_call():
+def test_create_payment_link_maps_to_voice_with_sms_link():
 
     result = map_voice_action_to_recovery_action(
         AgentAction.CREATE_PAYMENT_LINK
     )
 
-    assert result == RecoveryAction.VOICE_CALL
+    assert (
+        result
+        == RecoveryAction.VOICE_WITH_SMS_LINK
+    )
 
 
 def test_record_payment_commitment_has_no_execution_action():

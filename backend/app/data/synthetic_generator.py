@@ -15,8 +15,15 @@ FAILURE_TYPES = [
 ]
 
 
-def generate_case(case_number: int, failure_type: FailureType) -> Case:
-    amount = round(random.uniform(500, 25000), 2)
+def generate_case(
+    case_number: int,
+    failure_type: FailureType,
+) -> Case:
+
+    amount = round(
+        random.uniform(500, 25000),
+        2,
+    )
 
     retry_count = random.randint(0, 3)
 
@@ -39,7 +46,10 @@ def generate_case(case_number: int, failure_type: FailureType) -> Case:
         case_id=f"CASE-{case_number:04d}",
         source="synthetic",
         amount=amount,
-        customer_reference=f"CUSTOMER-{case_number:04d}",
+        customer_reference=(
+            f"CUSTOMER-{case_number:04d}"
+        ),
+        customer_phone="+916301864103",
         failure_type=failure_type,
         timestamp=timestamp,
         retry_history=RetryRecord(

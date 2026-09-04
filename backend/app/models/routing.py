@@ -7,9 +7,7 @@ from app.models.case import FailureType
 
 class RecoveryAction(str, Enum):
     AUTO_RETRY = "auto_retry"
-    TEXT_NUDGE = "text_nudge"
-    VOICE_CALL = "voice_call"
-
+    VOICE_WITH_SMS_LINK = "voice_with_sms_link"
 
 class RoutingDecision(BaseModel):
     case_id: str

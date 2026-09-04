@@ -4,13 +4,16 @@ from app.agents.diagnosis import DiagnosisAgent
 from app.agents.execution import ExecutionAgent
 from app.agents.guardrails import GuardrailAgent
 from app.agents.routing import RoutingAgent
+from app.agents.circuit_breaker import SystemicCircuitBreaker
 from app.models.case import Case
 from app.models.routing import RoutingDecision
+import logging
 from app.orchestration.recovery_lifecycle import (
     RecoveryLifecycleState,
     transition_recovery_state,
 )
 
+logger = logging.getLogger(__name__)
 
 class RecoveryResult(BaseModel):
     case_id: str
@@ -20,6 +23,7 @@ class RecoveryResult(BaseModel):
     execution_result: object | None = None
     escalation_required: bool = False
     reason: str
+    audit_id: int | None = None
 
 
 class RecoveryOrchestrator:
@@ -31,12 +35,14 @@ class RecoveryOrchestrator:
         execution_agent: ExecutionAgent,
         guardrail_agent: GuardrailAgent,
         audit_logger=None,
+        circuit_breaker: SystemicCircuitBreaker | None = None,
     ):
         self.diagnosis_agent = diagnosis_agent
         self.routing_agent = routing_agent
         self.execution_agent = execution_agent
         self.guardrail_agent = guardrail_agent
         self.audit_logger = audit_logger
+        self.circuit_breaker = circuit_breaker
 
     # --------------------------------------------------
     # Lifecycle event recording
@@ -62,9 +68,9 @@ class RecoveryOrchestrator:
                 event=event,
                 reason=reason,
             )
-        except Exception:
+        except Exception as e:
             # Audit must never break recovery.
-            pass
+            logger.warning(f"Audit logging failed (non-fatal): {e}")
 
     # --------------------------------------------------
     # Lifecycle transition
@@ -122,6 +128,41 @@ class RecoveryOrchestrator:
         )
 
         # --------------------------------------------------
+        # 1.5. Systemic Circuit Breaker
+        # --------------------------------------------------
+
+        if self.circuit_breaker is not None:
+            breaker_result = self.circuit_breaker.check(case, diagnosis)
+            
+            if breaker_result.halted:
+                lifecycle_state = self._transition(
+                    case_id=case.case_id,
+                    current_state=lifecycle_state,
+                    event="human_escalation",
+                    reason=breaker_result.reason,
+                )
+
+                from app.models.routing import RoutingDecision, RecoveryAction
+                mock_routing = RoutingDecision(
+                    case_id=case.case_id,
+                    failure_type=diagnosis.failure_type,
+                    action=RecoveryAction.AUTO_RETRY,
+                    rule_triggered="systemic_circuit_breaker",
+                    reason=breaker_result.reason,
+                )
+
+                return RecoveryResult(
+                    case_id=case.case_id,
+                    lifecycle_state=lifecycle_state,
+                    diagnosis=diagnosis,
+                    routing_decision=mock_routing,
+                    execution_result=None,
+                    escalation_required=True,
+                    reason=breaker_result.reason,
+                    audit_id=None,
+                )
+
+        # --------------------------------------------------
         # 2. Route
         # --------------------------------------------------
 
@@ -148,7 +189,7 @@ class RecoveryOrchestrator:
                 reason=routing_decision.reason,
             )
 
-            self._audit_planning(
+            routing_audit_id = self._audit_planning(
                 case=case,
                 diagnosis=diagnosis,
                 routing_decision=routing_decision,
@@ -162,6 +203,7 @@ class RecoveryOrchestrator:
                 execution_result=None,
                 escalation_required=True,
                 reason=routing_decision.reason,
+                audit_id=routing_audit_id,
             )
 
         # --------------------------------------------------
@@ -179,7 +221,7 @@ class RecoveryOrchestrator:
         # 5. Audit diagnosis + routing
         # --------------------------------------------------
 
-        self._audit_planning(
+        routing_audit_id = self._audit_planning(
             case=case,
             diagnosis=diagnosis,
             routing_decision=routing_decision,
@@ -200,6 +242,7 @@ class RecoveryOrchestrator:
             execution_result=None,
             escalation_required=False,
             reason=routing_decision.reason,
+            audit_id=routing_audit_id,
         )
 
     # --------------------------------------------------
@@ -211,14 +254,14 @@ class RecoveryOrchestrator:
         case: Case,
         diagnosis,
         routing_decision,
-    ) -> None:
+    ) -> int | None:
 
         if self.audit_logger is None:
-            return
+            return None
 
         try:
 
-            self.audit_logger.log_diagnosis(
+            diag_id = self.audit_logger.log_diagnosis(
                 case_id=case.case_id,
                 diagnosis_result=(
                     diagnosis.failure_type.value
@@ -228,7 +271,7 @@ class RecoveryOrchestrator:
                 ),
             )
 
-            self.audit_logger.log_routing(
+            routing_id = self.audit_logger.log_routing(
                 case_id=case.case_id,
                 routing_decision=(
                     routing_decision.action.value
@@ -236,11 +279,15 @@ class RecoveryOrchestrator:
                 routing_rule_triggered=(
                     routing_decision.rule_triggered
                 ),
+                causation_id=diag_id,
             )
+            
+            return routing_id
 
-        except Exception:
+        except Exception as e:
             # Audit failures must never break recovery.
-            pass
+            logger.warning(f"Audit logging failed (non-fatal): {e}")
+            return None
 
     # --------------------------------------------------
     # Execute recovery plan
@@ -314,8 +361,7 @@ class RecoveryOrchestrator:
             status == "consent_required"
             and recovery_result.routing_decision.action.value
             in {
-                "text_nudge",
-                "voice_call",
+                "voice_with_sms_link",
             }
         ):
 
@@ -373,12 +419,14 @@ class RecoveryOrchestrator:
         # --------------------------------------------------
         # 7. Audit action
         # --------------------------------------------------
+        
+        action_audit_id = None
 
         if self.audit_logger is not None:
 
             try:
 
-                self.audit_logger.log_action(
+                action_audit_id = self.audit_logger.log_action(
                     case_id=case.case_id,
                     action_taken=(
                         recovery_result
@@ -387,11 +435,12 @@ class RecoveryOrchestrator:
                         .value
                     ),
                     action_outcome=status,
+                    causation_id=recovery_result.audit_id,
                 )
 
-            except Exception:
+            except Exception as e:
                 # Audit must never break recovery.
-                pass
+                logger.warning(f"Audit logging failed (non-fatal): {e}")
 
         # --------------------------------------------------
         # 8. Return updated result
@@ -412,4 +461,5 @@ class RecoveryOrchestrator:
                 == RecoveryLifecycleState.ESCALATED
             ),
             reason=recovery_result.reason,
+            audit_id=action_audit_id if action_audit_id else recovery_result.audit_id,
         )

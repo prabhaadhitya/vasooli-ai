@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -35,5 +38,22 @@ def root():
         ),
     }
 
+MEDIA_DIR = Path("media")
+
+MEDIA_DIR.mkdir(
+    parents=True,
+    exist_ok=True,
+)
+
+(MEDIA_DIR / "voice").mkdir(
+    parents=True,
+    exist_ok=True,
+)
+
+app.mount(
+    "/media",
+    StaticFiles(directory=MEDIA_DIR),
+    name="media",
+)
 
 app.include_router(router)

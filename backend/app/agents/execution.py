@@ -59,10 +59,7 @@ class ExecutionAgent:
         # 2. Outreach / customer-contact actions
         # --------------------------------------------------
 
-        if decision.action in (
-            RecoveryAction.TEXT_NUDGE,
-            RecoveryAction.VOICE_CALL,
-        ):
+        if decision.action == RecoveryAction.VOICE_WITH_SMS_LINK:
 
             # Customer consent is required before creating
             # a payment-recovery action.

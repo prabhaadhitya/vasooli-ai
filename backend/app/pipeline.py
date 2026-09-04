@@ -7,6 +7,7 @@ from app.agents.diagnosis import DiagnosisAgent
 from app.agents.execution import ExecutionAgent
 from app.agents.guardrails import GuardrailAgent
 from app.agents.routing import RoutingAgent
+from app.agents.circuit_breaker import SystemicCircuitBreaker
 from app.orchestration.recovery_orchestrator import (
     RecoveryOrchestrator,
 )
@@ -86,6 +87,14 @@ class VasooliPipeline:
         )
 
         # --------------------------------------------------
+        # Circuit Breaker
+        # --------------------------------------------------
+        
+        self.circuit_breaker = SystemicCircuitBreaker(
+            audit_logger=self.audit_logger,
+        )
+
+        # --------------------------------------------------
         # Recovery Orchestrator
         # --------------------------------------------------
 
@@ -96,6 +105,7 @@ class VasooliPipeline:
                 execution_agent=self.execution_agent,
                 guardrail_agent=self.guardrail_agent,
                 audit_logger=self.audit_logger,
+                circuit_breaker=self.circuit_breaker,
             )
         )
 
@@ -147,7 +157,7 @@ class VasooliPipeline:
 
                 print(
                     f"[{index}/{len(cases)}] "
-                    f"{case.case_id} → "
+                    f"{case.case_id} -> "
                     f"{result.lifecycle_state.value}"
                 )
 
@@ -157,7 +167,7 @@ class VasooliPipeline:
 
                 print(
                     f"[{index}/{len(cases)}] "
-                    f"{case.case_id} → "
+                    f"{case.case_id} -> "
                     f"FAILED: {error}"
                 )
 

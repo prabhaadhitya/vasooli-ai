@@ -26,6 +26,9 @@ _TRANSITIONS: dict[
         "diagnosis_completed": (
             RecoveryLifecycleState.DIAGNOSED
         ),
+        "conversation_started": (
+            RecoveryLifecycleState.IN_CONVERSATION
+        ),
     },
 
     RecoveryLifecycleState.DIAGNOSED: {
@@ -34,6 +37,9 @@ _TRANSITIONS: dict[
         ),
         "human_escalation": (
             RecoveryLifecycleState.ESCALATED
+        ),
+        "conversation_started": (
+            RecoveryLifecycleState.IN_CONVERSATION
         ),
     },
 
@@ -46,6 +52,9 @@ _TRANSITIONS: dict[
         ),
         "human_escalation": (
             RecoveryLifecycleState.ESCALATED
+        ),
+        "conversation_started": (
+            RecoveryLifecycleState.IN_CONVERSATION
         ),
     },
 
@@ -68,6 +77,9 @@ _TRANSITIONS: dict[
         "payment_claimed": (
             RecoveryLifecycleState.PAYMENT_VERIFICATION
         ),
+        "payment_link_created": (
+            RecoveryLifecycleState.PAYMENT_PENDING
+        ),
         "customer_disputed": (
             RecoveryLifecycleState.DISPUTED
         ),
@@ -81,6 +93,9 @@ _TRANSITIONS: dict[
 
     RecoveryLifecycleState.PAYMENT_COMMITMENT: {
         "payment_pending": (
+            RecoveryLifecycleState.PAYMENT_PENDING
+        ),
+        "payment_link_created": (
             RecoveryLifecycleState.PAYMENT_PENDING
         ),
         "verify_payment": (
@@ -103,6 +118,9 @@ _TRANSITIONS: dict[
         ),
         "payment_claimed": (
             RecoveryLifecycleState.PAYMENT_VERIFICATION
+        ),
+        "payment_link_created": (
+            RecoveryLifecycleState.PAYMENT_PENDING
         ),
         "customer_disputed": (
             RecoveryLifecycleState.DISPUTED

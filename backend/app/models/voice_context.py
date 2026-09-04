@@ -9,7 +9,15 @@ class RecoveryContext(BaseModel):
     case_id: str
 
     customer_name: str
+
+    # Customer phone number used for recovery SMS.
+    #
+    # Optional for backward compatibility because existing
+    # recovery contexts may not have contact information yet.
+    customer_phone: str | None = None
+
     amount: float
+
     currency: str = "INR"
 
     failure_type: str
@@ -40,3 +48,5 @@ class RecoveryContext(BaseModel):
     payment_link: str | None = None
 
     payment_link_id: str | None = None
+    
+    audit_id: int | None = None

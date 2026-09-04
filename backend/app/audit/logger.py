@@ -17,9 +17,9 @@ class AuditLogger:
     def log(
         self,
         entry: AuditLogEntry,
-    ) -> None:
+    ) -> int:
 
-        self.storage.save(
+        return self.storage.save(
             entry.model_dump(
                 mode="json"
             )
@@ -30,7 +30,8 @@ class AuditLogger:
         case_id: str,
         diagnosis_result: str,
         diagnosis_reasoning: str,
-    ) -> None:
+        causation_id: int | None = None,
+    ) -> int:
 
         entry = AuditLogEntry(
             case_id=case_id,
@@ -40,10 +41,11 @@ class AuditLogger:
             diagnosis_reasoning=(
                 diagnosis_reasoning
             ),
+            causation_id=causation_id,
             detected_at=datetime.now(),
         )
 
-        self.log(entry)
+        return self.log(entry)
 
     def log_conversation(
         self,
@@ -54,10 +56,12 @@ class AuditLogger:
         action_taken: str,
         action_outcome: str | None,
         agent_response: str,
-    ) -> None:
+        causation_id: int | None = None,
+    ) -> int:
 
         entry = AuditLogEntry(
             case_id=case_id,
+            causation_id=causation_id,
 
             transcript_reference=(
                 customer_message
@@ -96,17 +100,19 @@ class AuditLogger:
             resolved_at=datetime.now(),
         )
 
-        self.log(entry)
+        return self.log(entry)
 
     def log_routing(
         self,
         case_id: str,
         routing_decision: str,
         routing_rule_triggered: str,
-    ) -> None:
+        causation_id: int | None = None,
+    ) -> int:
 
         entry = AuditLogEntry(
             case_id=case_id,
+            causation_id=causation_id,
             routing_decision=(
                 routing_decision
             ),
@@ -116,17 +122,19 @@ class AuditLogger:
             detected_at=datetime.now(),
         )
 
-        self.log(entry)
+        return self.log(entry)
 
     def log_action(
         self,
         case_id: str,
         action_taken: str,
         action_outcome: str,
-    ) -> None:
+        causation_id: int | None = None,
+    ) -> int:
 
         entry = AuditLogEntry(
             case_id=case_id,
+            causation_id=causation_id,
             action_taken=action_taken,
             action_outcome=(
                 action_outcome
@@ -134,22 +142,24 @@ class AuditLogger:
             actioned_at=datetime.now(),
         )
 
-        self.log(entry)
+        return self.log(entry)
 
     def log_transcript(
         self,
         case_id: str,
         transcript_reference: str,
-    ) -> None:
+        causation_id: int | None = None,
+    ) -> int:
 
         entry = AuditLogEntry(
             case_id=case_id,
+            causation_id=causation_id,
             transcript_reference=(
                 transcript_reference
             ),
         )
 
-        self.log(entry)
+        return self.log(entry)
 
     def get_case_logs(
         self,
@@ -158,6 +168,24 @@ class AuditLogger:
 
         return self.storage.get_case_logs(
             case_id
+        )
+
+    def get_causal_path(
+        self,
+        case_id: str,
+    ) -> list[dict]:
+        return self.storage.get_causal_path(
+            case_id
+        )
+
+    def get_recent_diagnosis_count(
+        self,
+        failure_type: str,
+        window_minutes: int,
+    ) -> int:
+        return self.storage.get_recent_diagnosis_count(
+            failure_type,
+            window_minutes,
         )
     
     def log_recovery_event(
@@ -188,4 +216,13 @@ class AuditLogger:
 
         return self.storage.get_recovery_events(
             case_id
+        )
+
+    def get_recovery_events_bulk(
+        self,
+        case_ids: list[str],
+    ) -> dict[str, list[dict]]:
+
+        return self.storage.get_recovery_events_bulk(
+            case_ids
         )

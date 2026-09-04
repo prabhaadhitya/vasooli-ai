@@ -1,6 +1,6 @@
 from app.core.interfaces.intent_classifier import IntentClassifier
 from app.core.interfaces.voice_llm import VoiceLLM
-from app.models.voice_intent import IntentResult
+from app.models.voice_intent import CustomerIntent, IntentResult
 
 
 INTENT_SCHEMA = {
@@ -126,9 +126,15 @@ CUSTOMER MESSAGE:
 {customer_message}
 """
 
-        result = self.llm.generate_json(
-            prompt,
-            INTENT_SCHEMA,
-        )
-
-        return IntentResult.model_validate(result)
+        try:
+            result = self.llm.generate_json(
+                prompt,
+                INTENT_SCHEMA,
+            )
+            return IntentResult.model_validate(result)
+        except Exception as e:
+            return IntentResult(
+                intent=CustomerIntent.UNKNOWN,
+                confidence=0.0,
+                reasoning=f"LLM provider unavailable: {str(e)}",
+            )

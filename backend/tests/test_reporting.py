@@ -1,7 +1,10 @@
 from datetime import datetime
 
 from app.models.case import Case, FailureType
-from app.models.routing import RecoveryAction, RoutingDecision
+from app.models.routing import (
+    RecoveryAction,
+    RoutingDecision,
+)
 from app.orchestration.recovery_lifecycle import (
     RecoveryLifecycleState,
 )
@@ -97,12 +100,12 @@ def test_batch_report_calculates_headline_metrics():
         ),
         create_result(
             cases[1],
-            RecoveryAction.TEXT_NUDGE,
+            RecoveryAction.VOICE_WITH_SMS_LINK,
             RecoveryLifecycleState.PAYMENT_PENDING,
         ),
         create_result(
             cases[2],
-            RecoveryAction.VOICE_CALL,
+            RecoveryAction.VOICE_WITH_SMS_LINK,
             RecoveryLifecycleState.ESCALATED,
         ),
     ]
@@ -149,12 +152,12 @@ def test_batch_report_breaks_down_by_failure_type():
         ),
         create_result(
             cases[1],
-            RecoveryAction.TEXT_NUDGE,
+            RecoveryAction.VOICE_WITH_SMS_LINK,
             RecoveryLifecycleState.PAYMENT_PENDING,
         ),
         create_result(
             cases[2],
-            RecoveryAction.VOICE_CALL,
+            RecoveryAction.VOICE_WITH_SMS_LINK,
             RecoveryLifecycleState.ESCALATED,
         ),
     ]
@@ -217,7 +220,7 @@ def test_batch_report_breaks_down_by_action():
         ),
         create_result(
             cases[1],
-            RecoveryAction.TEXT_NUDGE,
+            RecoveryAction.VOICE_WITH_SMS_LINK,
             RecoveryLifecycleState.PAYMENT_PENDING,
         ),
     ]
@@ -236,7 +239,7 @@ def test_batch_report_breaks_down_by_action():
 
     assert (
         report.by_action[
-            "text_nudge"
+            "voice_with_sms_link"
         ].total_cases
         == 1
     )
@@ -252,7 +255,7 @@ def test_batch_report_does_not_count_payment_pending_as_recovered():
 
     result = create_result(
         case,
-        RecoveryAction.TEXT_NUDGE,
+        RecoveryAction.VOICE_WITH_SMS_LINK,
         RecoveryLifecycleState.PAYMENT_PENDING,
         recovered=False,
     )

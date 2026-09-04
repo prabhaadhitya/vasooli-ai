@@ -22,6 +22,8 @@ class ConversationSession(BaseModel):
 
     turn_count: int = 0
 
+    payment_link_id: str | None = None
+
     def add_turn(
         self,
         role: str,

@@ -10,6 +10,9 @@ from app.models.payment_status import (
     PaymentStatusResult,
 )
 from app.models.voice_context import RecoveryContext
+from app.providers.sms_factory import (
+    create_sms_provider,
+)
 from app.services.payment_status import (
     normalize_payment_link_status,
 )
@@ -25,10 +28,21 @@ class VoiceActionExecutor:
         execution_agent: ExecutionAgent,
         guardrail_agent: GuardrailAgent,
         razorpay_client=None,
+        sms_provider=None,
     ):
         self.execution_agent = execution_agent
         self.guardrail_agent = guardrail_agent
         self.razorpay_client = razorpay_client
+
+        # SMS provider is dependency-injected for testing.
+        #
+        # In production, the configured provider is created
+        # through the provider factory.
+        self.sms_provider = (
+            sms_provider
+            if sms_provider is not None
+            else create_sms_provider()
+        )
 
     def execute(
         self,
@@ -171,7 +185,80 @@ class VoiceActionExecutor:
                 context.recovery_lifecycle_state
             )
 
+            # --------------------------------------------------
+            # 7. Send payment link through SMS
+            # --------------------------------------------------
+            #
+            # SMS is part of the payment-link delivery flow.
+            #
+            # We only attempt SMS when a customer phone number
+            # is available.
+            #
+            # A missing phone number does NOT invalidate the
+            # Razorpay payment link that was already created.
+
+            if context.customer_phone:
+
+                sms_body = self._build_payment_link_sms(
+                    context=context,
+                )
+
+                try:
+
+                    self.sms_provider.send_sms(
+                        to=context.customer_phone,
+                        body=sms_body,
+                    )
+
+                except Exception:
+                    # Razorpay succeeded, so do not convert
+                    # the complete recovery action into a
+                    # payment failure merely because SMS failed.
+
+                    return ExecutionResult(
+                        case_id=result.case_id,
+                        action=result.action,
+                        status="executed",
+                        message=(
+                            "Razorpay payment link is ready, "
+                            "but the payment link could not "
+                            "be delivered by SMS."
+                        ),
+                        reference=result.reference,
+                        payment_url=result.payment_url,
+                    )
+
+                return ExecutionResult(
+                    case_id=result.case_id,
+                    action=result.action,
+                    status="executed",
+                    message=(
+                        "Razorpay payment link is ready "
+                        "and has been sent by SMS."
+                    ),
+                    reference=result.reference,
+                    payment_url=result.payment_url,
+                )
+
         return result
+
+    # --------------------------------------------------
+    # Payment-link SMS
+    # --------------------------------------------------
+
+    def _build_payment_link_sms(
+        self,
+        context: RecoveryContext,
+    ) -> str:
+
+        return (
+            f"Hi {context.customer_name}, "
+            f"your payment link for "
+            f"{context.currency} "
+            f"{context.amount:,.2f} is ready. "
+            f"Please complete your payment using "
+            f"this link: {context.payment_link}"
+        )
 
     # --------------------------------------------------
     # Payment-status verification

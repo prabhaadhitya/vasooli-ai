@@ -1,9 +1,10 @@
-from app.agents.guardrails import GuardrailAgent
+from app.agents.guardrails import GuardrailAgent, GuardrailResult
 from app.core.interfaces.intent_classifier import IntentClassifier
 from app.core.interfaces.voice_llm import VoiceLLM
 from app.models.agent_action import AgentAction
 from app.models.case import Case
 from app.models.conversation import ConversationSession
+from app.models.conversation_state import ConversationState
 from app.models.payment_status import (
     PaymentStatus,
     PaymentStatusResult,
@@ -18,8 +19,11 @@ from app.services.conversation_state import transition_state
 from app.services.voice_action_executor import (
     VoiceActionExecutor,
 )
+import logging
 from app.services.voice_prompt import build_voice_prompt
 
+
+logger = logging.getLogger(__name__)
 
 class ConversationOrchestrator:
 
@@ -61,6 +65,7 @@ class ConversationOrchestrator:
         action: AgentAction,
         execution_result,
         response_text: str,
+        context: RecoveryContext,
     ) -> None:
 
         if self.audit_logger is None:
@@ -83,7 +88,7 @@ class ConversationOrchestrator:
 
         try:
 
-            self.audit_logger.log_conversation(
+            audit_id = self.audit_logger.log_conversation(
                 case_id=case_id,
                 customer_message=(
                     customer_message
@@ -103,12 +108,15 @@ class ConversationOrchestrator:
                 agent_response=(
                     response_text
                 ),
+                causation_id=context.audit_id,
             )
+            
+            context.audit_id = audit_id
 
-        except Exception:
+        except Exception as e:
             # Audit must never break the
             # customer conversation.
-            pass
+            logger.warning(f"Audit logging failed (non-fatal): {e}")
 
     # --------------------------------------------------
     # Recovery lifecycle event
@@ -136,14 +144,79 @@ class ConversationOrchestrator:
                 reason=reason,
             )
 
-        except Exception:
+        except Exception as e:
             # Lifecycle audit must never break
             # the customer conversation.
-            pass
+            logger.warning(f"Audit logging failed (non-fatal): {e}")
 
     # --------------------------------------------------
     # Recovery lifecycle transition
     # --------------------------------------------------
+
+    def _prepare_conversation_lifecycle(
+        self,
+        context: RecoveryContext,
+        action: AgentAction,
+    ) -> None:
+
+        current_state = (
+            context.recovery_lifecycle_state
+        )
+
+        # A conversation can begin from a newly-created
+        # manual case.
+        if (
+            current_state
+            == RecoveryLifecycleState.NEW
+        ):
+            self._transition_recovery_lifecycle(
+                context=context,
+                event="conversation_started",
+                reason=(
+                    "Customer conversation started "
+                    "for the recovery case."
+                ),
+            )
+
+            current_state = (
+                context.recovery_lifecycle_state
+            )
+
+        # Customer claims that payment has already
+        # been completed. This does NOT mean the payment
+        # is recovered. It only requests verification.
+        if (
+            action
+            == AgentAction.CHECK_PAYMENT_STATUS
+            and current_state
+            == RecoveryLifecycleState.IN_CONVERSATION
+        ):
+            self._transition_recovery_lifecycle(
+                context=context,
+                event="payment_claimed",
+                reason=(
+                    "Customer claimed that the "
+                    "payment was already completed."
+                ),
+            )
+
+            return
+
+        # Customer explicitly commits to making payment.
+        if (
+            action
+            == AgentAction.RECORD_PAYMENT_COMMITMENT
+            and current_state
+            == RecoveryLifecycleState.IN_CONVERSATION
+        ):
+            self._transition_recovery_lifecycle(
+                context=context,
+                event="payment_commitment",
+                reason=(
+                    "Customer confirmed a commitment "
+                    "to complete payment."
+                )
+            )
 
     def _transition_recovery_lifecycle(
         self,
@@ -190,6 +263,21 @@ class ConversationOrchestrator:
             event=event,
             reason=reason,
         )
+
+        if (
+            next_state == RecoveryLifecycleState.RECOVERED
+            and self.audit_logger is not None
+        ):
+            try:
+                settlement_id = self.audit_logger.log_action(
+                    case_id=context.case_id,
+                    action_taken="verified_settlement",
+                    action_outcome=context.payment_link_id or "verified",
+                    causation_id=context.audit_id,
+                )
+                context.audit_id = settlement_id
+            except Exception as e:
+                logger.warning(f"Audit logging failed (non-fatal): {e}")
 
         return next_state
 
@@ -305,12 +393,15 @@ class ConversationOrchestrator:
         #
         # Never mark the case as recovered when payment
         # cannot be verified.
-        #
-        # We intentionally leave the lifecycle unchanged.
+        
+        if (payment_result.status == PaymentStatus.NOT_FOUND):
+            self._transition_recovery_lifecycle(
+                context=context,
+                event="payment_verified_pending",
+                reason="Payment could not be verified; returning to pending state."
+            )
+            return
 
-    # --------------------------------------------------
-    # Process customer message
-    # --------------------------------------------------
 
     def process_message(
         self,
@@ -343,28 +434,84 @@ class ConversationOrchestrator:
         # --------------------------------------------------
         # 3. Apply customer-response guardrail
         # --------------------------------------------------
+        #
+        # A disputed or declined session is terminal for
+        # automated recovery. A later customer message must
+        # NOT reopen the recovery flow.
+        #
+        # This is intentionally checked using the PREVIOUS
+        # session state before transition_state() is called.
+        # --------------------------------------------------
 
-        customer_guardrail = (
-            self.guardrail_agent.check_customer_intent(
-                intent_result.intent
-            )
+        session_recovery_blocked = (
+            session.state
+            in {
+                ConversationState.DISPUTED,
+                ConversationState.DECLINED,
+            }
         )
+
+        if session_recovery_blocked:
+
+            customer_guardrail = GuardrailResult(
+                allowed=False,
+                requires_human_review=(
+                    session.state
+                    == ConversationState.DISPUTED
+                ),
+                reason=(
+                    "Automated recovery is blocked because "
+                    "this conversation was previously "
+                    "disputed."
+                    if session.state
+                    == ConversationState.DISPUTED
+                    else
+                    "Automated recovery is blocked because "
+                    "the customer previously declined."
+                ),
+            )
+
+        else:
+
+            customer_guardrail = (
+                self.guardrail_agent.check_customer_intent(
+                    intent_result.intent
+                )
+            )
 
         # --------------------------------------------------
         # 4. Determine conversation state
         # --------------------------------------------------
 
-        session.state = transition_state(
-            session.state,
-            intent_result.intent,
-        )
+        if not session_recovery_blocked:
+
+            session.state = transition_state(
+                session.state,
+                intent_result.intent,
+            )
 
         # --------------------------------------------------
         # 5. Determine action
         # --------------------------------------------------
 
-        action = determine_action(
-            intent_result.intent
+        if session_recovery_blocked:
+
+            action = AgentAction.NONE
+
+        else:
+
+            action = determine_action(
+                intent_result.intent
+            )
+
+        # --------------------------------------------------
+        # 5.1 Synchronize recovery lifecycle with the
+        #     conversation action.
+        # --------------------------------------------------
+
+        self._prepare_conversation_lifecycle(
+            context=context,
+            action=action,
         )
 
         # --------------------------------------------------
@@ -417,6 +564,39 @@ class ConversationOrchestrator:
                 context=context,
                 payment_result=execution_result,
             )
+
+        # --------------------------------------------------
+        # 7.1 Payment-link creation lifecycle
+        # --------------------------------------------------
+
+        if (
+            execution_result is not None
+            and getattr(
+                execution_result,
+                "status",
+                None,
+            ) == "executed"
+            and getattr(
+                execution_result,
+                "payment_url",
+                None,
+            ) is not None
+            and context.recovery_lifecycle_state
+            in {
+                RecoveryLifecycleState.IN_CONVERSATION,
+                RecoveryLifecycleState.PAYMENT_COMMITMENT,
+                RecoveryLifecycleState.CUSTOMER_RESPONSE,
+            }
+        ):
+
+            self._transition_recovery_lifecycle(
+                context=context,
+                event="payment_link_created",
+                reason=(
+                    "Razorpay payment link was "
+                    "successfully created."
+                ),
+            )    
 
         # --------------------------------------------------
         # 8. Build response prompt
@@ -531,6 +711,7 @@ CONVERSATION HISTORY:
                 execution_result
             ),
             response_text=response_text,
+            context=context,
         )
 
         # --------------------------------------------------
