@@ -178,6 +178,7 @@ class VasooliPipeline:
         report = generate_batch_report(
             cases=cases,
             results=results,
+            audit_logger=self.audit_logger,
         )
 
         print("\nPipeline completed.")

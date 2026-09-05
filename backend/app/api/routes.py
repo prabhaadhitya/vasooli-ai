@@ -268,9 +268,23 @@ def metrics():
         return generate_batch_report(
             cases=[],
             results=[],
+            audit_logger=_get_audit_logger(),
         ).model_dump()
 
-    return result["report"].model_dump()
+    # Rebuild the report from the current persisted recovery events.
+    # Conversation-driven payments can change the recovery state after the
+    # original batch report was created. Returning the cached report here
+    # would leave the dashboard with stale financial metrics.
+    report = generate_batch_report(
+        cases=result.get("cases", []),
+        results=result.get("results", []),
+        audit_logger=_get_audit_logger(),
+    )
+
+    result["report"] = report
+    batch_result_store.set_result(result)
+
+    return report.model_dump()
 
 
 class CreateCaseRequest(BaseModel):
@@ -336,6 +350,7 @@ def create_case(payload: CreateCaseRequest):
     current_state["report"] = generate_batch_report(
         cases=current_state["cases"],
         results=current_state["results"],
+        audit_logger=_get_audit_logger(),
     )
 
     batch_result_store.set_result(current_state)

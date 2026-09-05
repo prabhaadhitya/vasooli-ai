@@ -32,6 +32,18 @@ function Metrics({ refreshKey = 0, onMetricsLoaded }) {
     }
 
     loadMetrics();
+
+    // Payment recovery can happen from the conversation view while this
+    // dashboard remains mounted. Poll for fresh server-side metrics so the
+    // financial cards update without a manual page refresh.
+    const intervalId = window.setInterval(
+      loadMetrics,
+      5000
+    );
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
   }, [refreshKey]);
 
 

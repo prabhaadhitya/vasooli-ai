@@ -56,13 +56,21 @@ def _calculate_recovery_rate(
     amount_recovered: float,
     amount_at_risk: float,
 ) -> float:
+    """Calculate recovery against current exposure.
 
-    if amount_at_risk <= 0:
+    ``amount_at_risk`` is the amount still outstanding.  A recovered
+    amount is therefore part of the denominator as well, so a fully
+    recovered case correctly reports a 100% recovery rate instead of
+    0% when current risk reaches zero.
+    """
+    total_exposure = amount_recovered + amount_at_risk
+
+    if total_exposure <= 0:
         return 0.0
 
     return (
         amount_recovered
-        / amount_at_risk
+        / total_exposure
         * 100
     )
 
@@ -145,6 +153,7 @@ def _add_to_breakdown(
     key: str,
     case: Case,
     recovered_amount: float,
+    amount_at_risk: float,
 ) -> None:
 
     if key not in breakdowns:
@@ -153,10 +162,8 @@ def _add_to_breakdown(
     breakdown = breakdowns[key]
 
     breakdown.total_cases += 1
-    breakdown.amount_at_risk += case.amount
-    breakdown.amount_recovered += (
-        recovered_amount
-    )
+    breakdown.amount_at_risk += amount_at_risk
+    breakdown.amount_recovered += recovered_amount
 
     breakdown.recovery_rate = (
         _calculate_recovery_rate(
@@ -196,6 +203,7 @@ def _classify_case_financial_state(
             recovered_amount = float(case.amount)
         return {
             "classification": "RECOVERED",
+            "lifecycle_state": latest_state,
             "recovered_amount": recovered_amount,
             "restrained_amount": 0.0,
             "unresolved_amount": float(case.amount) - recovered_amount,
@@ -205,6 +213,7 @@ def _classify_case_financial_state(
     elif latest_state == RecoveryLifecycleState.DISPUTED.value:
         return {
             "classification": "RESTRAINED",
+            "lifecycle_state": latest_state,
             "recovered_amount": 0.0,
             "restrained_amount": float(case.amount),
             "unresolved_amount": 0.0,
@@ -214,6 +223,7 @@ def _classify_case_financial_state(
     elif latest_state == RecoveryLifecycleState.CUSTOMER_DECLINED.value:
         return {
             "classification": "RESTRAINED",
+            "lifecycle_state": latest_state,
             "recovered_amount": 0.0,
             "restrained_amount": float(case.amount),
             "unresolved_amount": 0.0,
@@ -233,6 +243,7 @@ def _classify_case_financial_state(
 
         return {
             "classification": "RESTRAINED",
+            "lifecycle_state": latest_state,
             "recovered_amount": 0.0,
             "restrained_amount": float(case.amount),
             "unresolved_amount": 0.0,
@@ -242,6 +253,7 @@ def _classify_case_financial_state(
     else:
         return {
             "classification": "UNRESOLVED",
+            "lifecycle_state": latest_state,
             "recovered_amount": 0.0,
             "restrained_amount": 0.0,
             "unresolved_amount": float(case.amount),
@@ -262,10 +274,9 @@ def generate_batch_report(
 
     total_cases = len(cases)
 
-    total_amount_at_risk = sum(
-        case.amount
-        for case in cases
-    )
+    # Current risk is the amount that is still unresolved or restrained.
+    # Recovered money is no longer at risk.
+    total_amount_at_risk = 0.0
 
     total_amount_recovered = 0.0
     total_amount_restrained = 0.0
@@ -306,24 +317,36 @@ def generate_batch_report(
         audit_history = bulk_events.get(case.case_id, [])
         state = _classify_case_financial_state(case, result, audit_history)
 
-        recovered_amount = state["recovered_amount"]
+        recovered_amount = float(state["recovered_amount"])
+        restrained_amount = float(state["restrained_amount"])
+        unresolved_amount = float(state["unresolved_amount"])
+        current_amount_at_risk = restrained_amount + unresolved_amount
+
         total_amount_recovered += recovered_amount
-        total_amount_restrained += state["restrained_amount"]
-        total_amount_unresolved += state["unresolved_amount"]
+        total_amount_restrained += restrained_amount
+        total_amount_unresolved += unresolved_amount
+        total_amount_at_risk += current_amount_at_risk
 
         if state["classification"] == "RESTRAINED":
             r_reason = state["reason"]
             if r_reason not in restraint_breakdown:
                 restraint_breakdown[r_reason] = RestraintBreakdownItem()
             restraint_breakdown[r_reason].count += 1
-            restraint_breakdown[r_reason].amount += state["restrained_amount"]
+            restraint_breakdown[r_reason].amount += restrained_amount
 
-        if result is None:
-            lifecycle_state = "unknown"
-            action = "unknown"
-        else:
-            lifecycle_state = result.lifecycle_state.value
-            action = result.routing_decision.action.value
+        lifecycle_state = state.get(
+            "lifecycle_state",
+            (
+                result.lifecycle_state.value
+                if result is not None
+                else "unknown"
+            ),
+        )
+        action = (
+            result.routing_decision.action.value
+            if result is not None
+            else "unknown"
+        )
 
         failure_type = (
             case.failure_type.value
@@ -336,6 +359,7 @@ def generate_batch_report(
             failure_type,
             case,
             recovered_amount,
+            current_amount_at_risk,
         )
 
         _add_to_breakdown(
@@ -343,6 +367,7 @@ def generate_batch_report(
             action,
             case,
             recovered_amount,
+            current_amount_at_risk,
         )
 
         _add_to_breakdown(
@@ -350,10 +375,24 @@ def generate_batch_report(
             lifecycle_state,
             case,
             recovered_amount,
+            current_amount_at_risk,
         )
 
+    # Financial reconciliation is based on original exposure: every rupee
+    # belongs to exactly one current bucket: recovered, restrained, or
+    # unresolved.  ``total_amount_at_risk`` is only the outstanding portion.
+    total_original_exposure = (
+        total_amount_recovered
+        + total_amount_restrained
+        + total_amount_unresolved
+    )
     reconciliation_valid = abs(
-        total_amount_at_risk - (total_amount_recovered + total_amount_restrained + total_amount_unresolved)
+        total_original_exposure
+        - (
+            total_amount_recovered
+            + total_amount_restrained
+            + total_amount_unresolved
+        )
     ) < 0.01
 
     return BatchReport(

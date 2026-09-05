@@ -1,102 +1,101 @@
 # Vasooli AI
 
-Vasooli AI is an AI-powered revenue recovery (debt collection) system designed to automate outreach, negotiation, and settlement verification for pending payments. It uses intelligent orchestration to diagnose payment failures, route cases based on business rules and guardrails, and execute recovery actions via voice and SMS.
+**An autonomous, auditable revenue recovery agent for Razorpay merchants — voice-first, verification-first.**
 
-## 1. Project Overview
+Vasooli AI detects at-risk revenue (failed payments, abandoned checkouts, expired mandates, overdue receivables), diagnoses the specific reason it failed, and recovers it through a bounded, guardrail-gated action — including a real Hinglish voice conversation. Its one non-negotiable rule: **it never confirms a payment to a customer without independently verifying it against Razorpay first.**
 
-### What Vasooli AI does
-Vasooli AI manages the entire lifecycle of a payment recovery case. Instead of relying purely on human agents, it uses a multi-modal AI orchestrator to contact customers, understand their intent (e.g., promises to pay, disputes, requests for more time), and automatically take appropriate action, such as generating and sending a Razorpay payment link.
+---
 
-### Core Revenue Recovery Workflow
-1. **Diagnosis**: The system analyzes the case to determine why the payment failed.
-2. **Routing**: Based on the diagnosis and guardrails (e.g., high-value thresholds, cooldowns), the system routes the case to an automated action or escalates to human review.
-3. **Execution & Orchestration**: For automated outreach, the system handles the conversation via Twilio Voice, leveraging STT and TTS to converse naturally. 
-4. **Settlement**: Upon successful negotiation, the system generates a Razorpay payment link, sends it via SMS, and tracks the payment status to mark the case as recovered.
+## Table of Contents
+1. [What Vasooli AI Does](#1-what-vasooli-ai-does)
+2. [Key Features](#2-key-features)
+3. [Architecture Overview](#3-architecture-overview)
+4. [Why Cases Can Be Created Manually](#4-why-cases-can-be-created-manually)
+5. [Prerequisites](#5-prerequisites)
+6. [Backend Setup](#6-backend-setup)
+7. [Frontend Setup](#7-frontend-setup)
+8. [Running Tests](#8-running-tests)
+9. [First Demo Walkthrough](#9-first-demo-walkthrough)
+10. [Known Limitations & Roadmap](#10-known-limitations--roadmap)
 
-## 2. Architecture Overview
+---
 
-* **Frontend**: React Single-Page Application (SPA) built with Vite and TailwindCSS, providing a dashboard to view cases, audit logs, causal chains, and batch reports.
-* **Backend**: Python-based FastAPI application handling orchestration, AI interactions, and external integrations.
-* **Database**: SQLite handles relational data like the tamper-evident audit ledger (`audit.db`).
-* **AI/Provider Abstraction**: A flexible provider factory supporting STT (Deepgram, Sarvam), TTS (ElevenLabs, Sarvam), and LLMs (Groq, OpenAI, Gemini) to avoid vendor lock-in.
-* **Recovery/Orchestration Flow**: Divided into a `RecoveryOrchestrator` (managing the overall lifecycle and safety circuit breakers) and a `ConversationOrchestrator` (managing turn-by-turn voice interactions).
+## 1. What Vasooli AI Does
 
-## 3. Prerequisites
+Most recovery tools treat every failed payment identically — the same template message, regardless of cause. Vasooli AI diagnoses the specific failure type, decides the correct bounded action for it, and — for cases that need a real conversation — talks to the customer directly, in Hinglish, through a full understand → decide → validate → execute → verify → respond → record loop. A separate, deterministic policy layer (not the LLM) decides what the system is allowed to do at every step, and no claim a customer makes is ever taken at face value: if they say they've already paid, the system checks Razorpay before saying anything back.
 
-Ensure you have the following installed before proceeding:
-* **Python**: v3.13.1
-* **Node.js**: v22.16.0
-* Twilio Account (for voice/SMS capabilities)
-* Razorpay Account (Test mode for generating payment links)
-* API Keys for your preferred AI providers (e.g., Groq, OpenAI, Gemini, Deepgram, ElevenLabs, Sarvam)
+## 2. Key Features
 
-## 4. Backend Setup
+- **Diagnosis & Routing** — LLM-based failure classification (constrained output, not free text), routed to a silent auto-retry or a full voice recovery conversation via a deterministic policy layer
+- **Guardrails** — retry caps, high-value human-review thresholds, dispute/decline halts (persisted for the rest of a session, not just the triggering turn), and outreach cooldowns
+- **Voice Recovery Conversation** — real STT → intent classification (9-intent taxonomy) → action policy → execution → Razorpay verification → TTS, reachable both via a browser-based chat interface and real Twilio telephony
+- **SMS Payment-Link Delivery** — a payment link created mid-conversation is delivered by real SMS, not just spoken
+- **Restraint Ledger** — reports, as a headline dashboard metric, how much revenue was deliberately *not* pursued and why (dispute, decline, threshold, cooldown) — not just what was recovered
+- **Systemic Failure Circuit Breaker** — detects when many cases fail with the same signature in a short window and pauses outreach to the whole affected cohort, rather than confidently contacting each customer as if their failure were individual
+- **Guardrail Backtest** — replay a past batch against a proposed guardrail/threshold change and see exactly which cases would flip outcome, before trusting the change live
+- **Tamper-Evident Audit Trail** — every decision is logged in a hash-chained ledger, with the causal path (detection → intervention → customer action → verified settlement) explicitly linked, not just co-located in time
 
-1. Open your terminal and navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-2. Create and activate a Python virtual environment:
-   ```bash
-   python -m venv venv
-   # On Windows:
-   venv\Scripts\activate
-   # On macOS/Linux:
-   source venv/bin/activate
-   ```
-3. Install the required dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Set up the environment configuration:
-   ```bash
-   cp .env.example .env
-   ```
-5. Open `.env` and fill in the required configuration keys (Twilio, Razorpay, Groq, etc.).
-6. Start the backend development server:
-   ```bash
-   uvicorn app.main:app --reload
-   ```
-   *The backend runs on `http://127.0.0.1:8000` by default.*
+## 3. Architecture Overview
 
-## 5. Frontend Setup
+- **Frontend**: React (Vite) SPA — dashboard, case list, case detail (conversation, timeline, audit), manual case-creation form, guardrail backtest console
+- **Backend**: Python, FastAPI — orchestration, guardrails, provider integrations, REST API
+- **Database**: SQLite — the tamper-evident audit ledger
+- **AI Provider Abstraction**: STT (Deepgram, Sarvam), TTS (ElevenLabs, Sarvam), LLMs (Groq, Gemini, OpenAI) — each behind an interchangeable provider interface, selected via factory, so no vendor is hardcoded into business logic
+- **Orchestration**: `RecoveryOrchestrator` manages a case's full lifecycle (diagnosis → routing → guardrails → execution → verification); `ConversationOrchestrator` manages a single conversation turn within that lifecycle
 
-1. Open a new terminal window and navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
-2. Install the Node.js dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the Vite development server:
-   ```bash
-   npm run dev
-   ```
-   *The frontend runs on `http://localhost:5173` by default.*
+## 4. Why Cases Can Be Created Manually
 
-## 6. Testing
+This is an intentional development-mode capability, not a placeholder. Live Razorpay production access (real merchant webhook events for failed payments) isn't available in this build, so manual case creation is how the full pipeline — diagnosis, routing, guardrails, voice conversation, payment verification, audit — gets exercised honestly, end to end, without fabricating data behind the scenes. It runs through the exact same `RecoveryOrchestrator.process_case()` path a webhook-triggered case would use — there is no separate "demo" code path. Once production webhook access exists, this doesn't go away: it remains useful for deliberately testing specific edge cases on demand, alongside webhook-driven detection as the primary intake path.
 
-The backend includes a comprehensive test suite to validate business logic, orchestrator behavior, and the tamper-evident audit ledger.
+## 5. Prerequisites
 
-To run the backend tests:
+- Python 3.13+
+- Node.js 22+
+- A Twilio account (voice/SMS)
+- A Razorpay account (test mode)
+- API keys for your chosen AI providers (Groq, Gemini, or OpenAI; Deepgram or Sarvam; ElevenLabs or Sarvam)
+
+## 6. Backend Setup
+
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate      # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env          # then fill in your keys
+uvicorn app.main:app --reload
+```
+Runs on `http://127.0.0.1:8000` by default.
+
+## 7. Frontend Setup
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Runs on `http://localhost:5173` by default.
+
+## 8. Running Tests
+
 ```bash
 cd backend
 python -m pytest
 ```
+Note: a small number of provider-factory tests require real API keys to be present in `.env` to even instantiate (not just to make network calls) — this is expected, not a failure of the code itself.
 
-## 7. First Demo
+## 9. First Demo Walkthrough
 
-To run your first end-to-end demo of the system:
-1. **Start Backend**: Run `uvicorn app.main:app --reload` in the `backend/` directory.
-2. **Start Frontend**: Run `npm run dev` in the `frontend/` directory.
-3. **Open Dashboard**: Navigate to `http://localhost:5173` in your browser.
-4. **Trigger Cases**: Use the frontend interface (or `/api/run` if testing a batch) to load recovery cases.
-5. **Open a Case**: Click into a specific case to view its details and audit timeline.
-6. **Send a Conversation Message**: Use the provided chat interface in the case view to simulate a customer response (e.g., "I will pay tomorrow") and observe the AI orchestrator's automated routing and SMS generation.
+1. Start the backend and frontend (Sections 6–7).
+2. Open `http://localhost:5173`.
+3. Trigger a batch run from the dashboard, or add a single case manually via the case-creation form.
+4. Open a case's detail view — check the Conversation, Timeline, and Audit tabs.
+5. Send a message through the conversation interface (e.g. "I already paid") and watch the system verify against Razorpay before responding — it will not simply agree with the claim.
+6. Check the Restraint Ledger and, if a correlated-failure batch was seeded, the Circuit Breaker pause banner.
 
-## 8. Important Environment Limitation (Twilio Webhooks)
+## 10. Known Limitations & Roadmap
 
-**Note on Security**: The current development implementation of the Twilio webhook endpoints (`/api/twilio/voice` and `/api/twilio/recording`) does not perform Twilio signature validation using `RequestValidator`. The webhooks are currently unprotected and assume incoming requests are legitimately originating from Twilio. 
-
-**This simplification must be secured with proper cryptographic signature validation before deploying to a production environment.**
+- **Twilio webhook signature validation** is not implemented on `/api/twilio/voice` / `/api/twilio/recording` in this build — acceptable for a temporary tunnel URL in a demo environment, but required before any production deployment.
+- **WhatsApp and email** are planned recovery channels, designed to sit behind the same provider-interface pattern already used for SMS/STT/TTS — not built in this phase.
+- **Production (live-mode) Razorpay integration** is out of scope for this build, which uses test-mode by design.
+- **No authentication/authorization layer** exists — an explicit, documented non-goal for this phase, not an oversight.
